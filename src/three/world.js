@@ -164,7 +164,7 @@ export function createWorld(canvas, { calm = false } = {}) {
   const o = INF.O
   // s, camera position, target, horizontal shift of the subject on wide screens, distance factor for tall screens
   const camKeys = [
-    [0, [0, 0, 8.4], [0, 0, 0], 0, 1.75], [0.45, [0, 0, 8.2], [0, 0, 0], 0, 1.75], [1.4, [1.2, 0.3, 6.6], [0, -0.2, 0], 0, 2], [1.75, [1.6, 0.6, 7], [0, -0.2, 0], 0, 2],
+    [0, [0, 0, 8.4], [0, 0, 0], 0.205, 1.75], [0.45, [0, 0, 8.2], [0, 0, 0], 0.205, 1.75], [1.4, [1.2, 0.3, 6.6], [0, -0.2, 0], 0, 2], [1.75, [1.6, 0.6, 7], [0, -0.2, 0], 0, 2],
     [2.5, [4.2, 2.1, 9.6], [0, -0.2, 0], 0.19, 1.6], [3.55, [-2.6, 1.5, 9], [0, -0.35, 0], 0.19, 1.6],
     [4.4, [0, 0.4, 10.5], [0, 0.1, 0], 0.19, 1.6], [5.3, [-2, 1, 10], [0, 0.1, 0], 0.17, 1.6],
     [6.3, [-3.4, 1.3, 9], [-0.3, -0.7, 0], 0, 1.5], [7.4, [3, 1.6, 8.6], [0.9, -0.7, 0], 0, 1.5],
@@ -213,12 +213,13 @@ export function createWorld(canvas, { calm = false } = {}) {
     /* camera */
     { const [a, b, t0] = at(camKeys, s), t = t0 * t0 * (3 - 2 * t0)
       cam.position.set(...a[1]).lerp(p1.set(...b[1]), t); tgt.set(...a[2]).lerp(p1.set(...b[2]), t)
-      const f = tall ? lerp(a[4], b[4], t) * clamp(0.56 / (W / H), 0.75, 1.25) : Math.max(1, 1.45 / (W / H))
+      const top = 1 - ss(0.45, 1.3, s) // tall screens: the robot stands between the headline and the intro text
+      const f = tall ? Math.max(1.8 * top, lerp(a[4], b[4], t) * clamp(0.56 / (W / H), 0.75, 1.25)) : Math.max(1, 1.45 / (W / H))
       cam.position.sub(tgt).multiplyScalar(f).add(tgt)
       cam.position.x += eye.x * 0.35 * live; cam.position.y += eye.y * 0.2 * live
       cam.lookAt(tgt)
       const sh = lerp(a[3], b[3], t)
-      cam.setViewOffset(W, H, tall ? 0 : -sh * W, tall ? sh * H * 0.62 : 0, W, H) }
+      cam.setViewOffset(W, H, tall ? 0 : -sh * W, tall ? lerp(sh * 0.62, -0.035, top) * H : 0, W, H) }
     cam.updateMatrixWorld()
     eye.lerp(ptr, 1 - Math.exp(-dt * 5))
 

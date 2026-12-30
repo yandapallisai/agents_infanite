@@ -28,15 +28,16 @@ a{color:inherit}
 [data-split] .w{display:inline-block;white-space:nowrap}
 [data-split] .u{display:inline-block;--k:clamp(0,calc(var(--p)*(var(--n) + 5) - var(--i)),5);--e:calc(1 - var(--k)/5);will-change:transform}
 
-/* hero: letters rise on load, then lean and rush sideways on scroll */
-.hero h1{font-size:clamp(40px,9.1vw,176px)}
-.hero h1 span.l1,.hero h1 span.l2{position:absolute;white-space:nowrap}
-.hero .l1{left:var(--gut);top:clamp(92px,15vh,150px);transform:translateX(calc(var(--q)*-70vw)) skewX(calc(var(--q)*-24deg))}
-.hero .l2{right:var(--gut);bottom:clamp(120px,17vh,170px);transform:translateX(calc(var(--q)*70vw)) skewX(calc(var(--q)*-24deg))}
+/* hero: the headline has its own column beside the robot; letters rise on load, then lean and rush out on scroll */
+.hero{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(20px,4vh,40px);padding-top:84px}
+.hero h1{font-size:min(6.3vw,12.5vh);line-height:1.02}
+.hero .l1,.hero .l2,.hero h1>span>span{display:block;white-space:nowrap}
+.hero .l1{transform:translateX(calc(var(--q)*-60vw)) skewX(calc(var(--q)*-24deg))}
+.hero .l2{color:var(--yellow);transform:translateX(calc(var(--q)*-95vw)) skewX(calc(var(--q)*-24deg))}
 .hero .u{transform:translateY(.6em) rotate(14deg);opacity:0;transition:transform 1s cubic-bezier(.2,1.3,.4,1),opacity .3s;transition-delay:calc(var(--i)*32ms + .55s)}
 .ready .hero .u{transform:none;opacity:1}
-.hero .intro{position:absolute;left:var(--gut);right:var(--gut);bottom:var(--gut);display:flex;align-items:center;gap:28px;opacity:calc(1 - var(--q)*2)}
-.hero .intro p{max-width:34ch}
+.hero .intro{display:flex;flex-direction:column;align-items:flex-start;gap:22px;opacity:calc(1 - var(--q)*2)}
+.hero .intro p{max-width:32ch;font-size:clamp(17px,1.4vw,21px)}
 .btn{display:inline-block;text-decoration:none;font-weight:650;flex:none}
 .btn:hover,#nav nav a.pill:hover{background:var(--coral);color:var(--night)}
 
@@ -84,9 +85,10 @@ footer a:hover{text-decoration:underline}
 #prog .f{stroke-dasharray:1;stroke-dashoffset:1}
 
 @media(max-width:800px),(max-aspect-ratio:1/1){
-  .hero h1{font-size:10.3vw}
-  .hero .l1{top:104px}.hero .l2{bottom:178px}
-  .hero .intro{align-items:flex-start;flex-direction:column;gap:14px;padding-right:90px}
+  .hero{justify-content:space-between;padding-top:92px}
+  .hero h1{font-size:min(10vw,8.5vh)}
+  .hero h1>span>span{display:inline}
+  .hero .intro{gap:14px;padding-right:90px}
   .side{justify-content:flex-end;gap:12px;padding-bottom:84px}
   .side>*,.side p{max-width:100%}
   .values{grid-template-columns:1fr 1fr}
