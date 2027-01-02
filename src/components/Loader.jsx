@@ -9,7 +9,7 @@ export default function Loader({ ready, onDone }) {
   }, [n, ready, onDone])
   return (
     <div id="load" className={n >= 100 ? 'done' : ''} role="status" aria-label="Loading">
-      <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="400" height="130" /><i style={{ transform: `scaleX(${n / 100})` }} />
+      <img src={`${import.meta.env.BASE_URL}logo.webp`} alt="" width="400" height="130" /><i style={{ transform: `scaleX(${n / 100})` }} />
     </div>
   )
 }

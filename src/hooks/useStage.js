@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createPortrait } from '../three/portrait.js'
+import { calm } from '../lib/calm.js'
 import { clamp, lerp, ss } from '../lib/math.js'
 import { TIMES } from '../data/about.js'
-
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // One clock runs the whole opening: particles, certificates and logos. It waits while the stage is off screen.
 export function useStage({ stageRef, canvasRef, figureRef, listRef }) {

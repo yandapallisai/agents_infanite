@@ -1,5 +1,5 @@
 body{background:var(--night)}
-.reading{max-width:1560px;margin:auto;padding:0 var(--gut) clamp(84px,9vw,150px)}
+.reading,.full{max-width:1560px;margin:auto;padding:0 var(--gut) clamp(84px,9vw,150px)}
 .reading .who{padding:clamp(130px,23vh,230px) 0 clamp(44px,7vh,80px)}
 .reading .who h1{font-size:clamp(36px,5.4vw,100px);max-width:12em}
 .reading .who .line{max-width:52ch}.reading .line a{color:#fff;text-underline-offset:.25em}
@@ -7,20 +7,46 @@ body{background:var(--night)}
 .reading article:first-of-type{border:0;padding-top:0}
 .reading .copy{gap:20px}.reading .copy h2{font-size:clamp(24px,2.3vw,42px);line-height:1.2}
 .reading :is(.copy p,dd){color:var(--soft);font-size:17px;text-wrap:pretty}
+.reading .copy h2 a{text-decoration:none}.reading .copy h2 a:hover{color:var(--yellow)}
 .reading .copy .meta{color:var(--yellow);font-weight:550}
 .points{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,4vw,70px)}
 .points h3{font-size:20px;line-height:1.3;width:7em}.points dl{grid-template-columns:repeat(4,1fr)}
 .talkto{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:28px;padding-top:clamp(56px,7vw,110px);border-top:1px solid var(--line)}
 .talkto h2{font-size:clamp(28px,3.2vw,56px);max-width:13em}
 
+/* one article on its own page: heading on the left, text on the right */
+.full .who{padding:clamp(130px,20vh,200px) 0 clamp(36px,5vh,64px)}
+.full .who h1{font-size:clamp(32px,4.4vw,80px);max-width:16em}
+.full .who .meta{margin-bottom:20px;color:var(--yellow);font-weight:550}
+.full .who .line{max-width:60ch;margin-top:24px}.full .line a{color:#fff;text-underline-offset:.25em}
+.full .tiles{max-width:1200px}
+.part{display:grid;grid-template-columns:1fr 1.5fr;gap:24px clamp(28px,6vw,110px);padding:clamp(40px,4.6vw,76px) 0;border-top:1px solid var(--line)}
+.tiles+.part{border:0;margin-top:clamp(20px,3vw,48px)}
+.part h2{font-size:clamp(23px,2.1vw,38px);line-height:1.2}
+.part>div{display:grid;gap:28px;max-width:72ch}.part :is(p,dd){color:var(--soft);font-size:18px;text-wrap:pretty}
+/* a full article: the heading stays beside its text while you read */
+.whole>h2{position:sticky;top:104px;align-self:start}
+.whole>div{display:block}.whole>div>*+*{margin-top:18px}
+.whole li{position:relative;padding-left:24px;color:var(--soft);font-size:18px}.whole li+li{margin-top:12px}
+.whole li::before{content:"";position:absolute;left:0;top:.65em;width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+.whole p a{color:#fff;text-underline-offset:.25em}.whole p a:hover{color:var(--yellow)}
+.whole b{color:#fff;font-weight:600}
+.whole h3{font-size:clamp(19px,1.5vw,25px);line-height:1.3}.whole div>*+h3{margin-top:52px}
+.whole div>.group{color:var(--yellow)}.whole div>.group+h3{margin-top:24px}
+.whole h4{margin:0;font:600 19px/1.4 "Onest Variable",system-ui,sans-serif}.whole div>*+h4{margin-top:32px}.whole div>h4+p{margin-top:8px}
+.whole figure{margin:0}.whole div>*+figure{margin-top:32px}.whole figure a{display:block}.whole img{display:block;width:100%;height:auto;border-radius:10px}
+.whole figcaption{margin-top:10px;font-size:15px;color:var(--soft)}
+.whole .strong{color:#fff;font-weight:600}.whole .tags{font-size:16px}
+.source{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;padding-bottom:clamp(56px,7vw,110px)}
+
 .tiles{position:relative;display:grid;grid-template-columns:repeat(var(--x),1fr);aspect-ratio:1200/672;perspective:1100px;border-radius:10px}
 .tiles i{background:var(--src) 0 0/calc(var(--x)*100%) calc(var(--y)*100%);margin:0 -.4px -.4px 0;opacity:0;transform:translate3d(var(--tx),var(--ty),260px) rotateY(var(--r)) scale(.4)}
 .tiles.seen i{opacity:1;transform:none;transition:transform 1s cubic-bezier(.2,.9,.25,1) var(--d),opacity .35s var(--d)}
-/* once the tiles have landed, the whole picture covers the hairlines between them */
-.tiles::after{content:'';position:absolute;inset:0;background:var(--src) 0 0/100% 100%;opacity:0}
-.tiles.seen::after{opacity:1;transition:opacity .4s 2.2s}
+/* once the tiles have landed, the real picture covers the hairlines between them */
+.tiles img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.tiles.seen img{opacity:1;transition:opacity .4s 2.2s}
 @media(max-width:800px),(max-aspect-ratio:1/1){
-  .reading article,.points{grid-template-columns:1fr}.reading .who{padding-top:120px}
+  .reading article,.points,.part{grid-template-columns:1fr}.whole>h2{position:static}.reading .who{padding-top:120px}
   .points dl{grid-template-columns:1fr 1fr}
 }
 @media(max-width:480px){.points dl{grid-template-columns:1fr;gap:18px}}

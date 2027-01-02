@@ -6,7 +6,7 @@ export default function Hero({ goTo }) {
   return (
     <Panel look="hero" from={[-1, -0.5]} to={[0.4, 0.8]}>
       <h1 aria-label="Where Vision Meets Velocity">
-        <Split className="l1">Where Vision</Split>
+        <Split className="l1">Where Vision</Split>{' '}
         <Split className="l2">Meets Velocity</Split>
       </h1>
       <div className="intro">

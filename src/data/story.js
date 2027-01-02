@@ -61,7 +61,7 @@ export const founder = {
   links: [['LinkedIn', 'https://www.linkedin.com/in/vamsikethu/'], ['GitHub', 'https://github.com/AiMegos-AgentsInfinite/vamsi-github.io']],
 }
 
-export const menu = [['Home', '#top'], ['Industries', '#industries'], ['Services', '#services'], ['About', 'about.html'], ['Articles', 'articles.html']]
+export const menu = [['Home', '#top'], ['Services', '#services'], ['About', 'about.html'], ['Articles', 'articles.html']]
 export const links = [
   ['Aimegos AI', 'https://aimegos.com/'], ...founder.links,
   ['Privacy', 'https://agentsinfinite.com/privacy-policy/'], ['Terms of service', 'https://agentsinfinite.com/terms-of-service/'],

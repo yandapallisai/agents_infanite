@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
+import { calm } from '../lib/calm.js'
 import { clamp, lerp } from '../lib/math.js'
 import { SCROLL_END, industryAt, industryTime, toScroll, toStory } from '../data/story.js'
 
-export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
 // One loop drives everything. Values that change every frame go straight to the DOM and to Three.js;

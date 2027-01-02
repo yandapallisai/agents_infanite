@@ -30,7 +30,7 @@ export default function Info({ ask }) {
       <section id="articles">
         <h2>Articles and resources.</h2>
         <ul className="rows">
-          {articles.map(({ id, title, topic, date }) => <li key={id}><h3><a href={`articles.html#${id}`}>{title}</a></h3><p className="meta">{topic}, {date}</p></li>)}
+          {articles.map(({ id, page, title, topic, date }) => <li key={id}><h3><a href={page}>{title}</a></h3><p className="meta">{topic}, {date}</p></li>)}
         </ul>
       </section>
     </div>

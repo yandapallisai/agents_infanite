@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createWorld } from '../three/world.js'
-import { calm } from '../hooks/useStory.js'
+import { calm } from '../lib/calm.js'
 
 // Mounts the Three.js world on a canvas and cleans it up with the component.
 export default function Scene({ worldRef, onReady }) {
