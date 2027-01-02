@@ -1,7 +1,6 @@
 import * as THREE from 'three'
 
 export { C } from '../lib/palette.js'
-export const CREW = 6
 // the hero TV: head W x H x D, screen w x h, sy = screen offset
 export const TV = { W: 3.95, H: 2.8, D: 1.2, w: 3.54, h: 2.16, sy: 0.15, scale: 0.86, y: 0 }
 

@@ -1,10 +1,10 @@
 // The Three.js world. createWorld(canvas) is framework-free; React mounts it in <Scene />.
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { CREW, C, INF, roadPoint, roadUp } from './config.js'
+import { C, INF, roadPoint, roadUp } from './config.js'
 import { makeRoad } from './road.js'
 import { makePerson } from './person.js'
-import { makeBots } from './bots.js'
+import { makeBots, teamShots } from './bots.js'
 import { makeTv } from './tv.js'
 import { makeRobot } from './robots.js'
 import { clamp, ss, lerp, back } from '../lib/math.js'
@@ -24,31 +24,23 @@ export function createWorld(canvas, { calm = false } = {}) {
   const sun = new THREE.DirectionalLight('#fff4e2', 2.5)
   sun.position.set(-4, 8, 6); sun.castShadow = true
   sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048)
-  Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 22 })
+  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 22 })
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 5
   scene.add(sun)
   // coloured rim lights lift the models off the dark backdrop
   for (const [c, n, x, y, z] of [[C.aqua, 2.6, 6, 3, -6], [C.coral, 2.2, -7, 1, -5]]) { const l = new THREE.DirectionalLight(c, n); l.position.set(x, y, z); scene.add(l) }
 
-  /* backdrop: each chapter has its own colour world, revealed by its own wipe */
+  /* backdrop: one calm blue room; the light shifts a little from scene to scene */
   const col = (h) => new THREE.Color(h)
-  const worlds = [
-    { hue: 1 }, { hue: 2, a: 1.72, b: 2.3, type: 0 }, { hue: 4, a: 3.55, b: 4.15, type: 2 }, { hue: 5, a: 5.75, b: 6.5, type: 3 },
-  ].map((w) => { const { top, bot } = chapterTone(w.hue); return { ...w, top: col(top), bot: col(bot) } }) // hues from the golden-angle sequence
-  const bgU = { uTA: { value: col('#000') }, uBA: { value: col('#000') }, uTB: { value: col('#000') }, uBB: { value: col('#000') }, uW: { value: 0 }, uType: { value: 0 }, uAsp: { value: 1 }, uTime: { value: 0 } }
+  const worlds = [{ hue: 4 }, { hue: 7, a: 1.3, b: 2.2 }, { hue: 4, a: 3.5, b: 4.2 }, { hue: 7, a: 5.6, b: 6.6 }].map((w) => { const { top, bot } = chapterTone(w.hue); return { ...w, top: col(top), bot: col(bot) } }) // hues from the golden-angle sequence
+  const bgU = { uTA: { value: col('#000') }, uBA: { value: col('#000') }, uTB: { value: col('#000') }, uBB: { value: col('#000') }, uW: { value: 0 }, uAsp: { value: 1 } }
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: bgU, depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,1.,1.);}',
-    fragmentShader: `varying vec2 vU;uniform vec3 uTA,uBA,uTB,uBB;uniform float uW,uType,uAsp,uTime;
+    fragmentShader: `varying vec2 vU;uniform vec3 uTA,uBA,uTB,uBB;uniform float uW,uAsp;
       float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       vec3 world(vec3 t,vec3 b,vec2 u){float g=length((u-vec2(.5,.42))*vec2(uAsp*.75,1.));return mix(b,t,smoothstep(0.,.8,g));}
-      void main(){vec2 u=vU,c=(u-.5)*vec2(uAsp,1.);float e;
-        if(uType<.5){float a=atan(c.y,c.x);float wob=.06*sin(a*5.+uTime)+.03*sin(a*9.-uTime*1.4);e=uW*(length(vec2(uAsp,1.))*.5+.15)-length(c)-wob*uW;}
-        else if(uType<1.5){float n=7.,i=floor(u.x*n);float k=clamp(uW*1.7-i*.1,0.,1.);k=k*k*(3.-2.*k);e=k*1.02-(mod(i,2.)<.5?u.y:1.-u.y)-.01;}
-        else if(uType<2.5){vec2 g=floor(c*9.);vec2 f=fract(c*9.)-.5;float d=(g.x/9./uAsp+.5)*.5+(g.y/9.+.5)*.5;e=(clamp(uW*2.-d,0.,1.)*1.0)-(abs(f.x)+abs(f.y));}
-        else{e=uW*1.35-(1.-u.y)-.12*sin(u.x*5.+uTime*.8+uW*4.)*(1.-uW)-.08;}
-        float aa=fwidth(e)+1e-4;float m=uW<=0.?0.:uW>=1.?1.:smoothstep(-aa,aa,e);
-        vec3 k=mix(world(uTA,uBA,u),world(uTB,uBB,u),m);
+      void main(){vec3 k=mix(world(uTA,uBA,vU),world(uTB,uBB,vU),uW);
         gl_FragColor=vec4(k,1.);
         #include <colorspace_fragment>
         gl_FragColor.rgb+=(h(gl_FragCoord.xy)-.5)*.014;}`,
@@ -57,33 +49,7 @@ export function createWorld(canvas, { calm = false } = {}) {
 
   const tv = makeTv({ scene, environment: scene.environment, small })
 
-  /* desk scene */
-  const GY = -1.5
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.2, color: '#000000' }))
-  ground.rotation.x = -Math.PI / 2; ground.position.y = GY; ground.receiveShadow = true; scene.add(ground)
-  const clay = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: c, roughness: r })
-  const desk = new THREE.Group(); desk.position.set(0, GY, 0); scene.add(desk)
-  const bx = (w, h, d, x, y, z, m, p = desk) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; p.add(b); return b }
-  const wood = clay(C.pearl), leg = clay(C.steel)
-  bx(2.3, 0.08, 0.95, 0, 0.74, 0.72, wood)
-  for (const x of [-1.05, 1.05]) for (const z of [0.34, 1.1]) bx(0.07, 0.7, 0.07, x, 0.35, z, leg)
-  bx(0.6, 0.07, 0.55, 0, 0.42, 0, clay(C.teal)); bx(0.6, 0.7, 0.07, 0, 0.8, -0.3, clay(C.teal)); bx(0.1, 0.42, 0.1, 0, 0.21, 0, leg)
-  bx(0.62, 0.03, 0.4, 0, 0.795, 0.66, clay(C.steel, 0.4)); bx(0.62, 0.4, 0.03, 0, 0.99, 0.9, clay(C.steel, 0.4)).rotation.x = 0.22
-  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.16, 24), clay(C.yellow)); mug.position.set(0.55, 0.86, 0.85); mug.castShadow = true; desk.add(mug)
-
-  /* paper storm */
-  const PN = small ? 108 : 150
-  const pg = new THREE.PlaneGeometry(0.3, 0.42, 4, 4)
-  { const p = pg.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 8) * 0.018 + p.getY(i) ** 2 * 0.25); pg.computeVertexNormals() }
-  const papers = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }), PN)
-  papers.castShadow = true; papers.frustumCulled = false; scene.add(papers)
-  const bots = makeBots({ scene, count: CREW, papers: PN, groundY: GY, looks: [{ type: 'rover', color: C.silver }, { color: C.aqua }, { color: C.yellow }, { color: C.sky }, { color: C.pink }, { type: 'rover', color: C.silver, accent: C.teal }] })
-  const pc = [C.coral, C.aqua, C.yellow, C.sky, C.pink, C.pearl].map(col) // each bot collects its own colour
-  const PD = Array.from({ length: PN }, (_, i) => {
-    papers.setColorAt(i, pc[i % CREW])
-    const f = (i * 0.618034) % 1, g = (i * 0.754877) % 1
-    return { r: 0.95 + f * 2.4, y: g * 3.6, sp: 0.55 + ((i * 0.569) % 1) * 0.9, a: i * 2.4, g }
-  })
+  const bots = makeBots({ scene, small, calm }) // the team in space
 
   /* people */
   const hero = makePerson(); scene.add(hero.root)
@@ -164,9 +130,10 @@ export function createWorld(canvas, { calm = false } = {}) {
   const o = INF.O
   // s, camera position, target, horizontal shift of the subject on wide screens, distance factor for tall screens
   const camKeys = [
-    [0, [0, 0, 8.4], [0, 0, 0], 0.205, 1.75], [0.45, [0, 0, 8.2], [0, 0, 0], 0.205, 1.75], [1.4, [1.2, 0.3, 6.6], [0, -0.2, 0], 0, 2], [1.75, [1.6, 0.6, 7], [0, -0.2, 0], 0, 2],
-    [2.5, [4.2, 2.1, 9.6], [0, -0.2, 0], 0.19, 1.6], [3.55, [-2.6, 1.5, 9], [0, -0.35, 0], 0.19, 1.6],
-    [4.4, [0, 0.4, 10.5], [0, 0.1, 0], 0.19, 1.6], [5.3, [-2, 1, 10], [0, 0.1, 0], 0.17, 1.6],
+    [0, [0, 0, 8.4], [0, 0, 0], 0.205, 1.75], [0.4, [0, 0, 8.3], [0, 0, 0], 0.205, 1.75],
+    [0.92, [-0.7, 0.2, 7.5], [0, 0.08, 0], 0.2, 1.75], [1.28, [0.6, 0.2, 7.5], [0, 0.08, 0], 0.2, 1.75], // the four industries on the robot's screen
+    ...teamShots,
+    [4.4, [0, 0.6, 11.2], [0, 0.42, 0], 0.19, 1.6], [5.3, [-2, 1.2, 10.8], [0, 0.42, 0], 0.17, 1.6],
     [6.3, [-3.4, 1.3, 9], [-0.3, -0.7, 0], 0, 1.5], [7.4, [3, 1.6, 8.6], [0.9, -0.7, 0], 0, 1.5],
     [8.7, [o.x + 5, o.y + 8, 31], [o.x, o.y - 1.3, 0], 0, 2], [9.6, [o.x - 6, o.y + 5, 31], [o.x, o.y - 1.3, 0], 0, 2],
   ]
@@ -191,7 +158,7 @@ export function createWorld(canvas, { calm = false } = {}) {
     if (ms > 23 && cur > 0.8) { perf.prev = ms; perf.ratio = cur; set(Math.max(0.8, cur * 0.8)) } else perf.done = ms <= 23 ? false : true
   }
   let intro = 0, started = false
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), sc = new THREE.Vector3(), p1 = new THREE.Vector3(), tgt = new THREE.Vector3(), fwd = new THREE.Vector3(), rt = new THREE.Vector3()
+  const M = new THREE.Matrix4(), p1 = new THREE.Vector3(), tgt = new THREE.Vector3(), fwd = new THREE.Vector3(), rt = new THREE.Vector3()
   const onRoad = (obj, t, lane, h, scale, dir) => {
     roadPoint(t, obj.position); roadUp(t, up); obj.position.addScaledVector(up, h); obj.position.z += lane
     fwd.set(-INF.A * Math.sin(t), 2 * INF.B * Math.cos(2 * t), INF.C * Math.cos(t)).multiplyScalar(dir); fwd.addScaledVector(up, -fwd.dot(up)).normalize()
@@ -208,18 +175,20 @@ export function createWorld(canvas, { calm = false } = {}) {
     let wi = 0; while (wi < worlds.length - 1 && s >= worlds[wi + 1].a) wi++
     const cur = worlds[wi], prev = worlds[Math.max(0, wi - 1)], wipe = wi ? clamp((s - cur.a) / (cur.b - cur.a)) : 1
     bgU.uTA.value.copy(prev.top); bgU.uBA.value.copy(prev.bot); bgU.uTB.value.copy(cur.top); bgU.uBB.value.copy(cur.bot)
-    bgU.uW.value = wipe; bgU.uType.value = cur.type || 0; bgU.uTime.value = time
+    bgU.uW.value = wipe * wipe * (3 - 2 * wipe)
 
     /* camera */
     { const [a, b, t0] = at(camKeys, s), t = t0 * t0 * (3 - 2 * t0)
       cam.position.set(...a[1]).lerp(p1.set(...b[1]), t); tgt.set(...a[2]).lerp(p1.set(...b[2]), t)
-      const top = 1 - ss(0.45, 1.3, s) // tall screens: the robot stands between the headline and the intro text
-      const f = tall ? Math.max(1.8 * top, lerp(a[4], b[4], t) * clamp(0.56 / (W / H), 0.75, 1.25)) : Math.max(1, 1.45 / (W / H))
+      const top = 1 - ss(0.45, 0.85, s) // tall screens: the robot stands between the headline and the intro text
+      const fields = ss(0.8, 0.92, s) * (1 - ss(1.28, 1.7, s)), square = ss(0.6, 0.85, W / H) // industries scene; how square a tall screen is
+      const f = tall ? Math.max(lerp(1.8, 2.08, square) * top, lerp(a[4], b[4], t) * clamp(0.56 / (W / H), 0.75, 1.25) * (1 + 0.8 * fields * square)) : Math.max(1, 1.45 / (W / H))
       cam.position.sub(tgt).multiplyScalar(f).add(tgt)
-      cam.position.x += eye.x * 0.35 * live; cam.position.y += eye.y * 0.2 * live
+      const free = live * (1 - ss(1.7, 1.9, s) * (1 - ss(3.72, 3.95, s))) // the mouse does not move the camera in the team scene
+      cam.position.x += eye.x * 0.35 * free; cam.position.y += eye.y * 0.2 * free
       cam.lookAt(tgt)
       const sh = lerp(a[3], b[3], t)
-      cam.setViewOffset(W, H, tall ? 0 : -sh * W, tall ? lerp(sh * 0.62, -0.035, top) * H : 0, W, H) }
+      cam.setViewOffset(W, H, tall ? 0 : -sh * W, tall ? (lerp(sh * 0.62, lerp(-0.035, 0.005, square), top) + 0.085 * fields) * H : 0, W, H) }
     cam.updateMatrixWorld()
     eye.lerp(ptr, 1 - Math.exp(-dt * 5))
 
@@ -230,34 +199,9 @@ export function createWorld(canvas, { calm = false } = {}) {
     tv.update(renderer, { s, time, scale: back(intro / 0.6) * (1 - leave), ptr: eye, position: heroPos, rotation: heroRot })
     bots.update(s, time, cam.position, back((s - 1.5) / 0.4) * (1 - ss(3.5, 3.75, s)))
 
-    /* desk and paper */
-    const deskIn = back((s - 1.85) / 0.55) * (1 - ss(3.6, 3.95, s))
-    desk.visible = deskIn > 0.01; desk.scale.setScalar(Math.max(0.001, deskIn))
-    papers.visible = s > 1.7 && s < 4
-    if (papers.visible) {
-      const inn = ss(1.75, 2.4, s), out = ss(3.55, 3.95, s)
-      PD.forEach((d, i) => {
-        const a = d.a + time * d.sp * 1.1 + Math.min(s, 2.6) * 1.5
-        p1.set(Math.cos(a) * d.r, GY + 0.15 + d.y + Math.sin(a * 2 + d.a) * 0.15, Math.sin(a) * d.r)
-        Q.setFromEuler(E.set(a * 1.3 + d.a, a, d.a + a * 0.7))
-        const k = bots.carry(i, p1, Q) // storm, then hands, then stack
-        p1.y -= out * 0.2
-        const z = inn * (1 - out) * clamp(inn * 2 - d.g); papers.setMatrixAt(i, M.compose(p1, Q, sc.set(z, z, lerp(1, 0.1, k) * z)))
-      })
-      papers.instanceMatrix.needsUpdate = true
-    }
-
-    /* the person: overwhelmed, relieved, then crossing */
-    const r = hero.root
-    if (s < 5) {
-      const sz = back((s - 1.8) / 0.5) * (1 - ss(3.6, 3.95, s)), calmD = ss(2.8, 3.3, s)
-      r.visible = sz > 0.01; r.scale.setScalar(Math.max(0.001, sz)); r.position.set(0, GY, 0); r.rotation.set(0, 0, 0)
-      hero.pose({ sit: 1, type: 1 - calmD * 0.35, slump: 1 - calmD, look: lerp(0.35, -0.12, calmD), time })
-    } else {
-      const sz = back((s - 5.95) / 0.4); r.visible = sz > 0.01
-      const t = Math.PI / 4 + 0.13 - (s - 6.1) * 0.13
-      onRoad(r, t, 0.1, 0, Math.max(0.001, sz * 0.92), -1); hero.pose({ walk: s * 17, look: -0.08, time })
-    }
+    /* the person crosses the road */
+    { const r = hero.root, sz = s < 5 ? 0 : back((s - 5.95) / 0.4); r.visible = sz > 0.01
+      if (r.visible) { onRoad(r, Math.PI / 4 + 0.13 - (s - 6.1) * 0.13, 0.1, 0, sz * 0.92, -1); hero.pose({ walk: s * 17, look: -0.08, time }) } }
     const cz = ss(6.3, 7, s)
     crowd.forEach((p, i) => { p.root.visible = cz > 0.01; if (cz > 0.01) { onRoad(p.root, p.t - time * 0.018 - s * 0.05, p.lane, 0, cz * 0.92, -1); p.pose({ walk: time * 4 + s * 8 + i, time }) } })
     pals.forEach((g) => { g.root.visible = cz > 0.01; if (cz > 0.01) { onRoad(g.root, g.t - time * 0.024 - s * 0.05, g.lane, 0.5 * 0.85 * cz, cz * 0.85, -1); g.wheels.rotation.x = time * 2.2 + s * 6 } })
@@ -279,8 +223,6 @@ export function createWorld(canvas, { calm = false } = {}) {
       r.jets.forEach((m, j) => { m.visible = true; m.scale.y = 1 + 0.4 * Math.sin(time * 36 + j + k) })
     })
 
-    const gsh = ss(1.9, 2.3, s) * (1 - ss(3.6, 3.95, s))
-    ground.visible = gsh > 0.01; ground.material.opacity = 0.55 * gsh
     renderer.render(scene, cam)
   }
 

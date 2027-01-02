@@ -2,11 +2,11 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { clamp, ss, lerp, back } from '../lib/math.js'
+import { industryAt } from '../data/story.js'
 import { C, TV } from './config.js'
 import { tone } from '../lib/palette.js'
-import { gloveGeometry } from './bots.js'
 import { makePerson } from './person.js'
-import { makeRobot, robotMaterials, rbox, tube, ring, fin, merge } from './robots.js'
+import { gloveGeometry, makeRobot, robotMaterials, rbox, tube, ring, fin, merge } from './robots.js'
 
 const UP = new THREE.Vector3(0, 1, 0)
 const mat = (color, roughness = 0.5) => new THREE.MeshStandardMaterial({ color, roughness })
@@ -237,6 +237,9 @@ export function makeTv({ scene, environment, small }) {
     if (begun === null && scale > 0.95) begun = time
     work.forEach(([job, base], i) => { const [level, q] = time === 0 ? [5, 0.86] : round(Math.max(0, time - (begun ?? time)), base); job(time, q); learn(i, level) })
     const blink = 1 - 0.9 * Math.max(0, 1 - Math.abs((time % 2.7) - 0.12) / 0.1); for (const a of agents) for (const e of a.eyes) e.scale.y = blink
+    // the industries scene: the picture moves in on one room, with its neighbours still in sight
+    const near = ss(0.84, 0.94, s) * (1 - ss(1.24, 1.3, s)), at = rooms[industryAt(s)].position
+    cam.position.lerp(d.set(at.x * 0.78 * near, at.y * 0.85 * near, lerp(7, 4.5, near)), 0.07)
     const on = clamp((scale - 0.8) * 5), off = ss(1.25, 1.48, s)
     U.uTime.value = time % 100; U.uFizz.value = Math.sin(on * Math.PI) * 0.8; U.uOn.value = on * (1 - off) // static only while switching on
     knobs.forEach((k, i) => { k.rotation.z = Math.sin(time * 0.7 + i) * 0.4 })

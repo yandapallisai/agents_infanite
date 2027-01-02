@@ -100,3 +100,15 @@ export function makeRobot({ type = 'walker', color = C.pearl, accent, pool, arms
   }
   return out
 }
+
+// a four-fingered glove
+const finger = (x, y, z, rz, l) => { const g = new THREE.CapsuleGeometry(0.027, l, 4, 8); g.rotateX(Math.PI / 2); g.rotateY(rz); g.translate(x, y, z); return g }
+export function gloveGeometry(mirrored = false) {
+  const palm = new THREE.SphereGeometry(0.075, 16, 12); palm.scale(1, 0.72, 1.1)
+  const g = mergeGeometries([palm, finger(-0.045, 0, 0.1, -0.15, 0.06), finger(0, 0, 0.115, 0, 0.07), finger(0.045, 0, 0.1, 0.15, 0.06), finger(-0.08, 0.035, 0.03, -0.9, 0.05)])
+  if (mirrored) { // swap the winding so the flipped hand isn't inside out
+    g.scale(-1, 1, 1)
+    const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t }
+  }
+  return g
+}

@@ -23,5 +23,5 @@ export const C = {
   sky: tone(4, 0.74, 0.13), pink: tone(5, 0.8, 0.1), green: tone(6, 0.8, 0.15), indigo: tone(7, 0.6, 0.15),
   teal: tone(1, 0.63, 0.12), pearl: tone(1, 0.97, 0.005), silver: tone(7, 0.87, 0.012), steel: tone(7, 0.55, 0.05), slate: tone(7, 0.34, 0.04), ink: tone(7, 0.13, 0.02),
 }
-// chapter n is lit by hue n: dark edge, softly glowing centre
-export const chapterTone = (n) => ({ top: tone(n, 0.13, 0.013), bot: tone(n, 0.34, 0.062) })
+// backdrop in hue n: dark edge, softly lit centre
+export const chapterTone = (n) => ({ top: tone(n, 0.13, 0.013), bot: tone(n, 0.29, 0.05) })
