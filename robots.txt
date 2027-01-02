@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yandapallisai.github.io/agents_infanite/sitemap.xml
