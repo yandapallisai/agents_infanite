@@ -37,7 +37,7 @@ export const services = [
   { name: 'AI training', text: 'Help your leaders and teams work with AI, together with our sister company Aimegos.' },
   { name: 'Custom AI tools', text: 'Copilots and autonomous agents built around the way your business already works.' },
 ]
-export const topics = ['Free test drive', ...services.map((s) => s.name), 'Early access', 'Something else']
+export const topics = [...services.map((s) => s.name), 'Early access', 'Something else']
 
 export const principles = [
   ['Governance', 'Oversight is built in from the start.'],

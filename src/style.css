@@ -28,8 +28,8 @@ a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
 .burger{display:none;background:none;cursor:pointer}
 .btn{display:inline-block;flex:none;border:0;cursor:pointer;text-decoration:none;font-weight:600;background:var(--yellow);color:var(--night);padding:13px 26px;border-radius:99px;transition:background .3s}
 .btn:hover{background:#fff}
-.quiet,.more{font-weight:550;text-underline-offset:.3em;text-decoration-color:#ffffff73;padding:10px 0}
-.quiet:hover,.more:hover{color:var(--yellow);text-decoration-color:currentColor}
+.more{font-weight:550;text-underline-offset:.3em;text-decoration-color:#ffffff73;padding:10px 0}
+.more:hover{color:var(--yellow);text-decoration-color:currentColor}
 
 /* captions over the 3D: words rise into place as you scroll in, the whole caption lifts away as you scroll out */
 .panel{position:fixed;inset:0;z-index:5;padding:var(--gut);visibility:hidden;pointer-events:none;--p:0;--q:0;opacity:calc(1 - var(--q))}

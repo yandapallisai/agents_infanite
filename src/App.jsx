@@ -31,7 +31,7 @@ export default function App() {
       <Scene worldRef={worldRef} onReady={onReady} />
       <Nav solid={past} goTo={goTo} />
       <main id="top" ref={rootRef}>
-        <Hero goTo={goTo} ask={ask} />
+        <Hero goTo={goTo} />
         <Industries goTo={goTo} />
         {chapters.map((c) => (
           <Panel key={c.title} look={c.look} from={c.in} to={c.out}>
